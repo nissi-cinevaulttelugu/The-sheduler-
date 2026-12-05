@@ -493,11 +493,12 @@
             <input type="hidden" id="selectedSlotIdx" value="" />
             <input type="hidden" id="selectedSlotTime" value="" />
             <p id="selectedSlotLabel" style="font-size:12px;color:#4ade80;font-weight:600;"></p>
-            <label>Video Topic / Sample Title</label>
+            <label>✨ Auto Fixer — Enter Only Your Short Title</label>
             <div style="display:flex;gap:8px;margin-bottom:8px;">
-              <input type="text" id="upSeedTitle" placeholder="Enter your Short topic or title..." style="margin-bottom:0;" />
-              <button class="btn btn-blue" onclick="genUploadSEO()">✨ Generate SEO</button>
+              <input type="text" id="upSeedTitle" maxlength="100" placeholder="ఇక్కడ Short title మాత్రమే ఇవ్వండి..." style="margin-bottom:0;" />
+              <button class="btn btn-blue" onclick="genUploadSEO()">✨ Auto Fix SEO</button>
             </div>
+            <p style="font-size:11px;color:#9ca3af;margin-top:-2px;">Title ఇచ్చి Auto Fix SEO నొక్కితే Title, Description, Keywords &amp; Hashtags ఆటోమేటిక్‌గా తయారవుతాయి. అవసరమైతే కింద edit చేయవచ్చు.</p>
             <label>YouTube Title (editable)</label>
             <input type="text" id="upSeoTitle" maxlength="100" placeholder="Generated YouTube title will appear here" />
             <label>YouTube Description (editable)</label>
@@ -1322,19 +1323,41 @@
       const topicInput = document.getElementById("upSeedTitle");
       const topic = (topicInput?.value || "").trim();
       if (!topic) {
-        showToast("Please enter a video topic/title first", true);
+        showToast("Please enter your Short title first", true);
         topicInput?.focus();
         return false;
       }
-      const words = topic.split(/\\s+/).filter(Boolean);
-      const title = `${topic} #shorts`.slice(0, 100);
-      const description = `${topic} — పూర్తి వివరాలు ఈ Short లో చూడండి!\\n\\nతెలుగు సినిమా విశేషాలు, మూవీ ఫ్యాక్ట్స్ మరియు మరిన్ని అప్‌డేట్స్ కోసం Subscribe చేయండి: https://youtube.com/@cinevaulttelugu1\\n\\n#shorts #CineVaultTelugu #TeluguCinema #Tollywood`.slice(0, 4900);
-      const tags = [...new Set([topic, ...words, "Cine Vault Telugu", "telugu shorts", "tollywood", "telugu cinema", "shorts"])].slice(0, 15);
+
+      // Title-only Auto Fixer: generate metadata from the exact title supplied by the creator.
+      const cleanTopic = topic.replace(/\\s+/g, " ").trim();
+      const title = cleanTopic.slice(0, 100);
+      const words = cleanTopic
+        .replace(/[^\\p{L}\\p{N}\\s]/gu, " ")
+        .split(/\\s+/)
+        .filter(w => w.length > 1);
+      const uniqueWords = [...new Set(words)];
+      const tags = [...new Set([
+        cleanTopic,
+        ...uniqueWords,
+        "Telugu cinema facts",
+        "Tollywood",
+        "CineVaultTelugu",
+        "Telugu Shorts"
+      ])].slice(0, 12);
+
+      const hashtags = ["#TeluguCinema", "#Tollywood", "#CineVaultTelugu"];
+      const description = `${cleanTopic} గురించి ఈ YouTube Shortలో తెలుసుకోండి!
+
+తెలుగు సినిమా విశేషాలు, Tollywood Facts & Movie Updates కోసం CineVaultTelugu Subscribe చేయండి.
+
+${hashtags.join(" ")}\n`.slice(0, 4900);
+
       document.getElementById("upSeoTitle").value = title;
       document.getElementById("upSeoDesc").value = description;
       document.getElementById("upSeoTags").value = tags.join(", ");
-      document.getElementById("upIgCaption").value = `${title}\\n\\n${description}\\n\\n${tags.map(t => "#" + t.replace(/\\s+/g, "")).join(" ")}`;
-      showToast("SEO ready: Title, Description & Keywords filled. You can edit them before upload.");
+      const ig = document.getElementById("upIgCaption");
+      if (ig) ig.value = `${title}\n\n${description}`;
+      showToast("✅ Auto Fixer ready: Title, Description, Keywords & Hashtags generated. Review before upload.");
       return true;
     }
 
