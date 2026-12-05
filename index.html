@@ -1076,28 +1076,60 @@
       showToast("📤 Workspace Data Exported!");
     }
 
-    function connectGoogle() {
-      const clientId = document.getElementById("clientIdInput").value.trim();
-      if (!clientId) return showToast("Paste Client ID first", true);
-      localStorage.setItem("yt_seo_client_id", clientId);
-      google.accounts.oauth2.initTokenClient({
+    function applyGoogleToken(resp) {
+      if (!resp || resp.error || !resp.access_token) {
+        accessToken = null;
+        isLiveMode = false;
+        localStorage.removeItem("yt_seo_token");
+        localStorage.removeItem("yt_seo_token_exp");
+        document.getElementById("googleIdPill").textContent = "Google: Sign In Required";
+        renderTab();
+        return false;
+      }
+      accessToken = resp.access_token;
+      const expiresIn = Math.max(300, Number(resp.expires_in || 3600));
+      const expiresAt = Date.now() + Math.max(60, expiresIn - 120) * 1000;
+      localStorage.setItem("yt_seo_token", accessToken);
+      localStorage.setItem("yt_seo_token_exp", String(expiresAt));
+      isLiveMode = true;
+      document.getElementById("modePill").textContent = "Live YouTube Connected ✓";
+      document.getElementById("modePill").classList.add("live");
+      document.getElementById("googleIdPill").textContent = "Google: Signed In ✓";
+      document.getElementById("settingsCard").style.display = "none";
+      document.getElementById("mainDashboard").style.display = "none";
+      document.getElementById("auditPage").style.display = "block";
+      fetchRealChannel();
+      return true;
+    }
+
+    function requestGoogleToken(clientId, silent = false) {
+      if (!clientId || !window.google?.accounts?.oauth2) {
+        if (!silent) showToast("Google Sign-In is not ready. Refresh and try again.", true);
+        return;
+      }
+      const tokenClient = google.accounts.oauth2.initTokenClient({
         client_id: clientId,
         scope: "https://www.googleapis.com/auth/youtube.force-ssl",
-        callback: async (resp) => {
-          if (resp.error) return showToast("Login failed", true);
-          accessToken = resp.access_token;
-          localStorage.setItem("yt_seo_token", accessToken);
-          localStorage.setItem("yt_seo_token_exp", String(Date.now() + 3500 * 1000));
-          isLiveMode = true;
-          document.getElementById("modePill").textContent = "Live YouTube Connected ✓";
-          document.getElementById("modePill").classList.add("live");
-          document.getElementById("googleIdPill").textContent = "Google: Signed In ✓";
-          document.getElementById("settingsCard").style.display = "none";
-          document.getElementById("mainDashboard").style.display = "none";
-          document.getElementById("auditPage").style.display = "block";
-          await fetchRealChannel();
+        callback: (resp) => {
+          if (resp.error || !resp.access_token) {
+            if (!silent) showToast("Login failed. Please try again.", true);
+            else {
+              document.getElementById("googleIdPill").textContent = "Google: Sign In Required";
+              renderTab();
+            }
+            return;
+          }
+          applyGoogleToken(resp);
         }
-      }).requestAccessToken();
+      });
+      tokenClient.requestAccessToken(silent ? { prompt: "" } : {});
+    }
+
+    function connectGoogle() {
+      const clientId = document.getElementById("clientIdInput").value.trim() || localStorage.getItem("yt_seo_client_id");
+      if (!clientId) return showToast("Paste Client ID first", true);
+      localStorage.setItem("yt_seo_client_id", clientId);
+      requestGoogleToken(clientId, false);
     }
 
     async function fetchRealChannel() {
@@ -1736,12 +1768,18 @@ ${hashtags.join(" ")}\n`.slice(0, 4900);
 
     const savedToken = localStorage.getItem("yt_seo_token");
     const savedExp = Number(localStorage.getItem("yt_seo_token_exp") || 0);
+    const savedClientIdForLogin = localStorage.getItem("yt_seo_client_id");
     if (savedToken && Date.now() < savedExp) {
       accessToken = savedToken;
       isLiveMode = true;
       document.getElementById("modePill").textContent = "Live YouTube Connected ✓";
       document.getElementById("modePill").classList.add("live");
+      document.getElementById("googleIdPill").textContent = "Google: Signed In ✓";
       fetchRealChannel();
+    } else if (savedClientIdForLogin) {
+      // Try silent Google re-authorization after token expiry; no repeated login prompt when Google permits it.
+      document.getElementById("googleIdPill").textContent = "Google: Reconnecting…";
+      requestGoogleToken(savedClientIdForLogin, true);
     } else {
       renderTab();
     }
