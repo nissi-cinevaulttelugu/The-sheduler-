@@ -1329,11 +1329,11 @@
       }
 
       // Title-only Auto Fixer: generate metadata from the exact title supplied by the creator.
-      const cleanTopic = topic.replace(/\\s+/g, " ").trim();
+      const cleanTopic = topic.replace(/\s+/g, " ").trim();
       const title = cleanTopic.slice(0, 100);
       const words = cleanTopic
-        .replace(/[^\\p{L}\\p{N}\\s]/gu, " ")
-        .split(/\\s+/)
+        .replace(/[^\p{L}\p{N}\s]/gu, " ")
+        .split(/\s+/)
         .filter(w => w.length > 1);
       const uniqueWords = [...new Set(words)];
       const tags = [...new Set([
