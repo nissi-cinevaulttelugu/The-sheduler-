@@ -295,6 +295,63 @@
       return n.toString();
     }
 
+    function cvRenderDailyTopicPlanner() {
+      const dateInput = document.getElementById("cvDailyTopicDate");
+      const list = document.getElementById("cvDailyTopicList");
+      if (!dateInput || !list) return;
+
+      const istNow = new Date(Date.now() + 19800000);
+      const tomorrow = new Date(Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate() + 1));
+      const iso = d => d.toISOString().slice(0, 10);
+      if (!dateInput.value) dateInput.value = iso(tomorrow);
+
+      const dailySets = {
+        "2026-12-06": [
+          ["Payal Rajput Birthday Special", "ఆమె Telugu cinema journeyలో గుర్తుండిపోయే 5 పాత్రలు — career facts, film namesతో.", "Herofacts"],
+          ["Panjaa Director Vishnuvardhan", "Panjaaతో పాటు ఆయన దర్శకత్వ శైలిలోని 3 ప్రత్యేకతలు — verified filmographyతో.", "Movie secrets"],
+          ["Alias Rukmini First Weekend", "నితిన్ Alias Rukminiపై ప్రేక్షకుల స్పందన, reviewలో వచ్చిన positives/negatives — opinionsగా మాత్రమే చెప్పు.", "Top highlights"],
+          ["Vrushakarma First Weekend", "నాగ చైతన్య Vrushakarmaలో ప్రేక్షకులు మాట్లాడుతున్న 3 అంశాలు; box-office claims అయితే source attribution తప్పనిసరి.", "Boxofficefacts"],
+          ["December 4 OTT Releases", "Srimathi, Summer Holidays కొత్తగా streamingకి వచ్చిన తర్వాత ఏ genre ప్రేక్షకులకు నచ్చవచ్చు? Spoiler-free guide.", "Movie secrets"],
+          ["Click Click OTT Update", "Click Click ETV Winలో డిసెంబర్ 6 నుంచి వస్తుందనే OTT update — platform listing verify చేసి చెప్పు.", "Day theme stories"],
+          ["December 11 Release Preview", "Idupu Kayitham, Pocket Rockkets వంటి upcoming titles: cast, genre, announced release date — latest confirmationతో.", "Top highlights"],
+          ["Dada vs King 100 Countdown", "డిసెంబర్ 24 clashగా ప్రచారంలో ఉన్న Dada–King 100: announced cast, makers' date updates, facts only.", "Boxofficefacts"]
+        ],
+        "2026-12-07": [
+          ["Payal Rajput Best Roles", "Payal Rajput చేసిన గుర్తుండిపోయే Telugu పాత్రలు — film-wise quick ranking, మీ reasoningతో.", "Herofacts"],
+          ["Panjaa Movie Trivia", "Panjaaలోని ఒక memorable scene వెనుక production/cast fact — sourceతో.", "Movie secrets"],
+          ["Alias Rukmini Review Breakdown", "First-weekend audience responseలో ఎక్కువగా ప్రస్తావిస్తున్న ఒక positive, ఒక criticism.", "Top highlights"],
+          ["Vrushakarma Box Office Check", "Weekend collection గురించి makers/trackers ఇచ్చిన figures మధ్య తేడా — gross/net స్పష్టంగా.", "Boxofficefacts"],
+          ["Srimathi OTT Watch Guide", "Nivetha Thomas నటించిన Srimathi కథా జానర్, cast, ఎవరు చూడొచ్చు — spoiler-free.", "Movie secrets"],
+          ["December 11 Movie Countdown", "తదుపరి శుక్రవారం విడుదలలలో 3 తెలుగు సినిమాలు — confirmed dates మాత్రమే.", "Day theme stories"],
+          ["Telugu Cinema Then and Now", "ఒక supporting actor పాత పాత్ర vs తాజా పాత్ర — నిజమైన సినిమా stillsతో.", "Then and now"],
+          ["Dada King 100 Update", "రెండు సినిమాల cast/crewలో ఇప్పటివరకు అధికారికంగా తెలిసిన విషయాలు మాత్రమే.", "Boxofficefacts"]
+        ]
+      };
+
+      const dateKey = dateInput.value;
+      const topics = dailySets[dateKey] || (() => {
+        const day = new Date(dateKey + "T00:00:00Z").getUTCDate();
+        const pool = [
+          ["Hidden Movie Detail", "ఒక Telugu hitలో కనిపించని చిన్న detailని scene evidenceతో చూపించు.", "Movie secrets"],
+          ["Hero Then vs Now", "ఒక హీరో debut film vs recent look/role — release years verify చేయి.", "Then and now"],
+          ["Real vs Reel Character", "ఒక నిజ జీవిత వ్యక్తి, సినిమాలో చూపిన పాత్ర మధ్య 3 తేడాలు.", "Hero facts"],
+          ["Classic Movie Facts", "ఒక classic Telugu movie గురించి 3 verified facts.", "Old movie facts"],
+          ["Supporting Actor Spotlight", "ఒక supporting actor careerలో 3 గుర్తుండిపోయే పాత్రలు.", "Hero facts"],
+          ["Dialogue Origin", "ఒక famous dialogue ఏ సినిమాలో, ఎవరు, ఏ సందర్భంలో చెప్పారు?", "Comedy facts"],
+          ["Box Office Fact Check", "ఒక సినిమా gross/net/ share figuresను sourceలతో పోల్చు.", "Boxofficefacts"],
+          ["Upcoming Movie Update", "ఎదురుచూస్తున్న తెలుగు సినిమా cast/release/OTT status — official updateతో.", "Top highlights"]
+        ];
+        const shift = (day - 1) % pool.length;
+        return pool.map((_, i) => pool[(i + shift) % pool.length]);
+      })();
+
+      const prettyDate = new Date(dateKey + "T00:00:00Z").toLocaleDateString("en-IN", {day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+      list.innerHTML = '<h4 style="color:#4ade80;margin:8px 0;">' + prettyDate + ' · 8 Shorts Plan</h4><ol>' +
+        topics.map((t,i) => '<li style="margin:0 0 12px;"><b>' + t[0] + '</b><br>' + t[1] + '<br><span style="font-size:11px;color:#60a5fa;">Playlist: ' + t[2] + '</span></li>').join("") +
+        '</ol><p style="font-size:11px;color:#9ca3af;">ప్రతి topicకు ఒక clear hook, original narration, relevant visuals వాడు. Unverified rumours లేదా box-office numbersను factsలా చెప్పవద్దు.</p>';
+      dateInput.onchange = cvRenderDailyTopicPlanner;
+    }
+
     function cvRunAutoFixer() {
       const topic = document.getElementById("cvFixTopic").value.trim();
       const summary = document.getElementById("cvFixSummary").value.trim();
@@ -335,8 +392,9 @@
           '<div class="card"><h3>🎬 Long Video — Android Step by Step</h3><ol><li>16:9 (సాధారణంగా 1920×1080)లో export చేయి; clear audio, no black frames.</li><li>YouTube app → + → Upload a video → video select.</li><li>100 charactersలోపు specific title, unique description పెట్టు.</li><li>Custom 16:9 thumbnail upload చేయి; 2–5 Telugu words, one main subject, readable contrast.</li><li>Audience setting సరిగ్గా ఎంచుకో; నిజంగా పిల్లల కోసం అయితేనే Made for kids.</li><li>Playlist, language/subtitles, useful tags, real timestamps chapters add చేయి.</li><li>Copyright checks, visibility, age restriction review చేయి. Unlicensed movie footage/music వాడవద్దు.</li><li>Public / Unlisted / Schedule ఎంచుకో; India IST date/time రెండుసార్లు check చేయి.</li><li>Studioలో impressions, CTR, average view duration, retention, traffic sources, subscribers gained పరిశీలించు.</li></ol></div>',
           '<div class="card"><h3>⚡ Shorts — Android Step by Step</h3><ol><li>9:16 (1080×1920)లో export చేయి; UI overlays కింద text/face పడకుండా ఉంచు.</li><li>మొదటి 1–2 secondsలోనే hook + విషయం అర్థమవ్వాలి; slow intro/logo వద్దు.</li><li>Dead air తీసేయి; mobileలో చదవగల captions, clear voice పెట్టు.</li><li>YouTube app → + → Create a Short లేదా Upload a video → vertical clip select.</li><li>Specific title, చిన్న description, 2–3 relevant hashtags పెట్టు.</li><li>Audience, music/remix rights, visibility check చేసి publish/schedule చేయి.</li><li>Studioలో Stayed to watch vs swiped away, engaged views, average view duration, average percentage viewed, subscribers gained చూడి.</li></ol></div>',
           '<div class="card"><h3>🛠️ Auditలో కనిపించిన improvement areas</h3><ol><li>Long videosకు 30 రోజుల్లో 342 views మాత్రమే: మంచి Short topicని తీసుకుని వారానికి ఒక focused 6–10 minute video చేయి.</li><li>Search share 1.8%: Movie name + fact/cast/mistake/release వంటి searchable ప్రశ్నలకు Shorts చేయి.</li><li>Generic titleల బదులు అసలు movie/actor/fact పేరు పెట్టు.</li><li>8 Shorts target కోసం filler videos publish చేయవద్దు; quality తగ్గితే frequency తగ్గించు.</li><li>Collections, release dates, rumours verify చేయి; speculationని speculationగా label చేయి.</li><li>Original narration/commentary, meaningful editing వాడు; repetitive reused clipsకి దూరంగా ఉండు.</li><li>ఒక రోజు views ఆధారంగా shadowban/channel decline అని నిర్ణయించవద్దు.</li></ol></div>',
-          '<div class="card"><h3>📅 Daily 8 Shorts Topic Planner</h3><ol><li>ఒక famous Telugu movieలో hidden detail / continuity mistake.</li><li>ఒక actor first movie vs recent role — verified dates/photos.</li><li>ఒక memorable character Real vs Reel comparison.</li><li>ఒక classic Telugu movie గురించి 3 surprising facts.</li><li>ఒక supporting actor / child artist career then-and-now.</li><li>ఒక famous Telugu dialogue: movie, speaker, scene context.</li><li>ఒక box-office record comparison — gross/net distinction sourcesతో.</li><li>Upcoming Telugu movie confirmed update — release date/cast/OTT status sourceతో.</li></ol><p>ప్రతిరోజూ different movies/actors rotate చేయి; ప్రతి Shortలో ఒక clear payoff మాత్రమే.</p></div>'
+          '<div class="card"><h3>📅 Daily 8 Shorts Topic Planner</h3><p>రేపటి తేదీ ఆటోమేటిక్‌గా select అవుతుంది. Date మార్చితే ఆ తేదీకి సరిపోయే కొత్త 8 topic ideas కనిపిస్తాయి.</p><label for="cvDailyTopicDate">Select Topic Date</label><input type="date" id="cvDailyTopicDate" /><div id="cvDailyTopicList" style="margin-top:12px;"></div><p style="font-size:11px;color:#9ca3af;">గమనిక: Release dates, OTT availability, birthdays, box-office numbers publish చేసే ముందు తాజా sourceతో verify చేయి.</p></div>'
         ].join("");
+        cvRenderDailyTopicPlanner();
         return;
       }
       if (currentTab === "overview") {
