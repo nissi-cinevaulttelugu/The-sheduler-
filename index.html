@@ -244,6 +244,7 @@
       <button class="tab-btn" id="tabFixedTable" onclick="switchTab('fixedtable')">⏰ IST Time Checker</button>
       <button class="tab-btn" id="tabResearch" onclick="switchTab('research')">🔍 Research (Free)</button>
       <button class="tab-btn" id="tabAdv" onclick="switchTab('adv')">🚀 Advanced Studio &amp; Strategy</button>
+      <button class="tab-btn" id="tabGrowthGuide" onclick="switchTab('growthguide')">🧰 YouTube Growth + Auto Fixer</button>
       </div>
 
     <div id="tabContent"></div>
@@ -294,10 +295,24 @@
       return n.toString();
     }
 
+    function cvRunAutoFixer() {
+      const topic = document.getElementById("cvFixTopic").value.trim();
+      const summary = document.getElementById("cvFixSummary").value.trim();
+      const format = document.getElementById("cvFixFormat").value;
+      if (!topic || !summary) { document.getElementById("cvFixOutput").textContent = "Topic మరియు videoలో నిజంగా ఏముందో ఇవ్వండి."; return; }
+      let title = format === "short" ? topic + " — ఈ విషయం గమనించారా? 😱 | Telugu Movie Fact" : topic + " | పూర్తి వివరాలు & ఆసక్తికర విషయాలు | Telugu Cinema";
+      if (title.length > 100) title = title.slice(0,97) + "...";
+      const desc = summary + "\n\nఇలాంటి Telugu Cinema Facts, Tollywood Updates & Movie Secrets కోసం CineVaultTelugu Subscribe చేయండి.\n\n#TeluguCinema #Tollywood #CineVaultTelugu";
+      const keys = topic + " Telugu, " + topic + " facts, Telugu cinema facts, Tollywood facts, CineVaultTelugu";
+      const output = "TITLE:\n" + title + "\n\nDESCRIPTION:\n" + desc + "\n\nKEYWORDS:\n" + keys + "\n\nHASHTAGS:\n#TeluguCinema #Tollywood #CineVaultTelugu\n\nNote: SEO draft మాత్రమే; viral guarantee లేదు."; 
+      document.getElementById("cvFixOutput").innerHTML = '<textarea id="cvFixResult" rows="14" style="width:100%"></textarea><button class="btn btn-secondary btn-full" onclick="cvCopySEO()">Copy all SEO</button>';
+      document.getElementById("cvFixResult").value = output;
+    }
+    function cvCopySEO() { const el = document.getElementById("cvFixResult"); el.select(); document.execCommand("copy"); showToast("Copied!"); }
     function switchTab(tab) {
       currentTab = tab;
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      const map = { overview: "tabOverview", unlisted: "tabUnlisted", about: "tabAbout", mistakes: "tabMistakes", shorts: "tabShorts", long: "tabLong", upload: "tabUpload", clips: "tabClips", notify: "tabNotify", suddendrop: "tabSuddenDrop", fixedtable: "tabFixedTable", thumbgen: "tabThumbGen", research: "tabResearch", adv: "tabAdv", songs: "tabSongs" };
+      const map = { overview: "tabOverview", unlisted: "tabUnlisted", about: "tabAbout", mistakes: "tabMistakes", shorts: "tabShorts", long: "tabLong", upload: "tabUpload", clips: "tabClips", notify: "tabNotify", suddendrop: "tabSuddenDrop", fixedtable: "tabFixedTable", thumbgen: "tabThumbGen", research: "tabResearch", adv: "tabAdv", songs: "tabSongs", growthguide: "tabGrowthGuide" };
       document.getElementById(map[tab]).classList.add("active");
       renderTab();
     }
@@ -307,6 +322,10 @@
       const unlistedList = allVideos.filter(v => v.privacy === "unlisted");
       document.getElementById("unlistedCount").textContent = unlistedList.length;
 
+      if (currentTab === "growthguide") {
+        c.innerHTML = `<div class="card"><h3>CineVaultTelugu Growth Guide</h3><p>నీ niche: Telugu Cinema / Tollywood Facts, Movie Secrets, Actor Then &amp; Now, Box Office Facts, verified updates.</p><p>Shorts growth engine. Long videosకి searchable topic + thumbnail strategy అవసరం. Viral guarantee లేదు.</p><h3>Auto Fixer — SEO Draft</h3><label>Video topic / movie / actor</label><input id="cvFixTopic" placeholder="ఉదా: RRR movie mistake" /><label>Videoలో నిజంగా ఏముంది?</label><textarea id="cvFixSummary" rows="3" placeholder="వీడియోలో చూపించే విషయాన్ని రాయండి"></textarea><label>Format</label><select id="cvFixFormat"><option value="short">YouTube Short</option><option value="long">Long video</option></select><button class="btn btn-blue btn-full" onclick="cvRunAutoFixer()">Auto Fix My SEO</button><div id="cvFixOutput"></div></div><div class="card"><h3>Upload process</h3><p>Long: 16:9 export → YouTube + → Upload video → title/description → thumbnail → audience → playlist/chapters → copyright checks → Public or Schedule → Studio analytics.</p><p>Short: 9:16 export → first 1–2 seconds hook → captions → YouTube + → Create/Upload Short → title + description + 2–3 hashtags → audience/rights check → publish → Stayed to watch &amp; retention review.</p><p>8 Shorts target మాత్రమే; filler publish చేయవద్దు. Telugu cinema nicheలోనే ఉండండి.</p></div>`;
+        return;
+      }
       if (currentTab === "overview") {
         setTimeout(() => { if (typeof loadBothChannelsTicker === "function") loadBothChannelsTicker(); }, 300);
         const top = [...allVideos].sort((a, b) => b.rawViews - a.rawViews).slice(0, 3);
