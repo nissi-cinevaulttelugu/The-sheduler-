@@ -1483,6 +1483,77 @@ ${hashtags.join(" ")}\n`.slice(0, 4900);
       el.innerHTML = q.length ? `<div class="card" style="margin:0;"><h4>📅 Bulk Queue (${q.length} Scheduled)</h4>${q.slice(-5).map((item, i) => `<p style="font-size:11px;margin:4px 0;">• ${item.date} ${item.time} — ${item.title}</p>`).join("")}</div>` : "";
     }
 
+    // Upload in resumable 8 MiB chunks. This improves recovery on unstable mobile networks;
+    // actual transfer speed still depends on the device, network, and YouTube.
+    async function uploadFileInChunks(uploadUrl, file, progressBar, statusText) {
+      const chunkSize = 8 * 1024 * 1024; // multiple of YouTube's 256 KiB chunk requirement
+      let offset = 0;
+      let uploaded = null;
+
+      while (offset < file.size) {
+        const end = Math.min(offset + chunkSize, file.size);
+        const chunk = file.slice(offset, end);
+        let attempt = 0;
+        let accepted = false;
+
+        while (!accepted && attempt < 5) {
+          attempt++;
+          try {
+            const result = await new Promise((resolve, reject) => {
+              const xhr = new XMLHttpRequest();
+              xhr.open("PUT", uploadUrl, true);
+              xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+              xhr.setRequestHeader("Content-Range", `bytes ${offset}-${end - 1}/${file.size}`);
+              xhr.timeout = 120000;
+              xhr.upload.onprogress = e => {
+                if (e.lengthComputable) {
+                  const pct = Math.min(99, Math.round(((offset + e.loaded) / file.size) * 100));
+                  progressBar.style.width = pct + "%";
+                  statusText.textContent = `Uploading video: ${pct}% · chunk ${Math.floor(offset / chunkSize) + 1}`;
+                }
+              };
+              xhr.onload = () => {
+                if (xhr.status === 308) {
+                  const range = xhr.getResponseHeader("Range") || "";
+                  const match = range.match(/bytes=0-(\\d+)/i);
+                  resolve({ incomplete: true, nextOffset: match ? Number(match[1]) + 1 : end });
+                } else if (xhr.status === 200 || xhr.status === 201) {
+                  try { resolve({ incomplete: false, video: JSON.parse(xhr.responseText || "{}") }); }
+                  catch (e) { reject(new Error("YouTube returned an unreadable upload response")); }
+                } else {
+                  const err = new Error(`Video upload failed (${xhr.status}): ${(xhr.responseText || "").slice(0, 250)}`);
+                  err.status = xhr.status;
+                  reject(err);
+                }
+              };
+              xhr.onerror = () => reject(new Error("Network interrupted during upload"));
+              xhr.ontimeout = () => reject(new Error("Upload chunk timed out; retrying"));
+              xhr.onabort = () => reject(new Error("Video upload was cancelled"));
+              xhr.send(chunk);
+            });
+            if (result.incomplete) {
+              offset = Math.max(offset + 1, Math.min(file.size, result.nextOffset));
+              accepted = true;
+            } else {
+              uploaded = result.video;
+              offset = file.size;
+              accepted = true;
+            }
+          } catch (err) {
+            const retryable = !err.status || err.status === 408 || err.status === 429 || err.status >= 500;
+            if (!retryable || attempt >= 5) throw err;
+            statusText.textContent = `Network slow — retrying upload chunk (${attempt}/5)…`;
+            await new Promise(resolve => setTimeout(resolve, Math.min(8000, 1000 * attempt)));
+          }
+        }
+      }
+
+      if (!uploaded?.id) throw new Error("Upload completed but YouTube did not return a video ID");
+      progressBar.style.width = "100%";
+      statusText.textContent = "Upload complete. Saving schedule…";
+      return uploaded;
+    }
+
     async function uploadVideoResumable() {
       const file = document.getElementById("upFile")?.files?.[0];
       if (!file) return showToast("Please select a video file", true);
@@ -1583,57 +1654,35 @@ ${hashtags.join(" ")}\n`.slice(0, 4900);
         const uploadUrl = initRes.headers.get("Location");
         if (!uploadUrl) throw new Error("YouTube did not return a resumable upload URL");
 
-        await new Promise((resolve, reject) => {
-          const xhr = new XMLHttpRequest();
-          xhr.open("PUT", uploadUrl, true);
-          xhr.upload.onprogress = e => {
-            if (e.lengthComputable) {
-              const pct = Math.round((e.loaded / e.total) * 100);
-              progressBar.style.width = pct + "%";
-              statusText.textContent = `Uploading video: ${pct}%`;
-            }
-          };
-          xhr.onload = async () => {
-            if (xhr.status < 200 || xhr.status >= 300) {
-              reject(new Error(`Video upload failed (${xhr.status}): ${(xhr.responseText || "").slice(0, 300)}`));
-              return;
-            }
-            try {
-              const uploaded = JSON.parse(xhr.responseText || "{}");
-              if (!uploaded.id) throw new Error("Upload completed but YouTube did not return a video ID");
-              const thumbFile = document.getElementById("upThumb")?.files?.[0];
-              if (thumbFile) {
-                const thumbRes = await fetch(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${uploaded.id}`, {
-                  method: "POST",
-                  headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": thumbFile.type || "image/jpeg" },
-                  body: thumbFile
-                });
-                if (!thumbRes.ok) console.warn("Thumbnail upload failed", await thumbRes.text());
-              }
-              const prevId = localStorage.getItem("yt_last_uploaded_id");
-              const commentText = prevId
-                ? `🔥 Watch Part 1 / Related Video: https://youtube.com/shorts/${prevId} 👉 Subscribe: ${channelStats.url}`
-                : `🔥 Watch till the end & Subscribe! 👉 ${channelStats.url}`;
-              fetch("https://www.googleapis.com/youtube/v3/commentThreads?part=snippet", {
-                method: "POST",
-                headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-                body: JSON.stringify({ snippet: { videoId: uploaded.id, topLevelComment: { snippet: { textOriginal: commentText } } } })
-              }).catch(() => {});
-              localStorage.setItem("yt_last_uploaded_id", uploaded.id);
-              statusText.innerHTML = `✅ Uploaded & scheduled! <a href="https://studio.youtube.com/video/${uploaded.id}/edit" target="_blank" rel="noopener" style="color:#60a5fa;text-decoration:underline;">Open in YouTube Studio</a>`;
-              const doneMap = JSON.parse(localStorage.getItem("yt_done_slots") || "{}");
-              doneMap[selDate] = doneMap[selDate] || [];
-              if (!doneMap[selDate].includes(Number(slotIdx))) doneMap[selDate].push(Number(slotIdx));
-              localStorage.setItem("yt_done_slots", JSON.stringify(doneMap));
-              showToast(`Short-${Number(slotIdx) + 1} scheduled for ${selDate} ${slotTime} IST!`);
-              fetchRealChannel();
-              resolve();
-            } catch (e) { reject(e); }
-          };
-          xhr.onerror = () => reject(new Error("Network error while uploading video"));
-          xhr.onabort = () => reject(new Error("Video upload was cancelled"));
-          xhr.send(file);
-        });
+        const uploaded = await uploadFileInChunks(uploadUrl, file, progressBar, statusText);
+        try {
+          const thumbFile = document.getElementById("upThumb")?.files?.[0];
+          if (thumbFile) {
+            const thumbRes = await fetch(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${uploaded.id}`, {
+              method: "POST",
+              headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": thumbFile.type || "image/jpeg" },
+              body: thumbFile
+            });
+            if (!thumbRes.ok) console.warn("Thumbnail upload failed", await thumbRes.text());
+          }
+          const prevId = localStorage.getItem("yt_last_uploaded_id");
+          const commentText = prevId
+            ? `🔥 Watch Part 1 / Related Video: https://youtube.com/shorts/${prevId} 👉 Subscribe: ${channelStats.url}`
+            : `🔥 Watch till the end & Subscribe! 👉 ${channelStats.url}`;
+          fetch("https://www.googleapis.com/youtube/v3/commentThreads?part=snippet", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ snippet: { videoId: uploaded.id, topLevelComment: { snippet: { textOriginal: commentText } } } })
+          }).catch(() => {});
+          localStorage.setItem("yt_last_uploaded_id", uploaded.id);
+          statusText.innerHTML = `✅ Uploaded & scheduled! <a href="https://studio.youtube.com/video/${uploaded.id}/edit" target="_blank" rel="noopener" style="color:#60a5fa;text-decoration:underline;">Open in YouTube Studio</a>`;
+          const doneMap = JSON.parse(localStorage.getItem("yt_done_slots") || "{}");
+          doneMap[selDate] = doneMap[selDate] || [];
+          if (!doneMap[selDate].includes(Number(slotIdx))) doneMap[selDate].push(Number(slotIdx));
+          localStorage.setItem("yt_done_slots", JSON.stringify(doneMap));
+          showToast(`Short-${Number(slotIdx) + 1} scheduled for ${selDate} ${slotTime} IST!`);
+          fetchRealChannel();
+        } catch (e) { throw e; }
       } catch (error) {
         console.error("Short upload/schedule error:", error);
         statusText.textContent = error.message || "Upload failed";
