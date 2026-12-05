@@ -518,8 +518,12 @@
       }
 
       if (currentTab === "upload") {
+        // Always calculate the Upload Shorts date in India Standard Time.
         const todayStr = new Date(Date.now() + 19800000).toISOString().split("T")[0];
-        const selDate = localStorage.getItem("yt_up_date") || todayStr;
+        const savedUploadDate = localStorage.getItem("yt_up_date") || "";
+        // Move an old saved date forward automatically when the IST day changes.
+        const selDate = savedUploadDate && savedUploadDate >= todayStr ? savedUploadDate : todayStr;
+        if (savedUploadDate !== selDate) localStorage.setItem("yt_up_date", selDate);
         const doneMap = JSON.parse(localStorage.getItem("yt_done_slots") || "{}");
         const doneForDate = doneMap[selDate] || [];
 
@@ -528,7 +532,7 @@
             <h3>⬆️ Upload Shorts Only (9:16 Vertical · Max 200MB)</h3>
             <input type="hidden" id="upType" value="short" />
             <label>Select Schedule Date</label>
-            <input type="date" id="upDate" value="${selDate}" onchange="localStorage.setItem('yt_up_date', this.value); renderTab();" />
+            <input type="date" id="upDate" value="${selDate}" min="${todayStr}" onchange="if(this.value < this.min){this.value=this.min; showToast('Past dates are not allowed', true);} localStorage.setItem('yt_up_date', this.value); renderTab();" />
             ${(localStorage.getItem('yt_up_mode') || 'short') === 'short' ? `
               <label>Shorts Per Day</label>
               <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
