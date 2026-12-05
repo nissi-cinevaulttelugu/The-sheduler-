@@ -300,10 +300,17 @@
       const list = document.getElementById("cvDailyTopicList");
       if (!dateInput || !list) return;
 
+      // Use the current India date, independent of the device/browser timezone.
       const istNow = new Date(Date.now() + 19800000);
+      const today = new Date(Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate()));
       const tomorrow = new Date(Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate() + 1));
       const iso = d => d.toISOString().slice(0, 10);
-      if (!dateInput.value) dateInput.value = iso(tomorrow);
+      // On first render, replace any stale browser-restored date (yesterday or earlier).
+      // Keep dates deliberately selected by the user when the date picker changes.
+      if (!dateInput.dataset.initialized) {
+        if (!dateInput.value || dateInput.value < iso(today)) dateInput.value = iso(tomorrow);
+        dateInput.dataset.initialized = "1";
+      }
 
       const dailySets = {
         "2026-12-06": [
