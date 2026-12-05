@@ -1051,6 +1051,7 @@
     }
 
     function disconnectYouTube() {
+      localStorage.setItem("yt_seo_user_logged_out", "1");
       accessToken = null;
       isLiveMode = false;
       localStorage.removeItem("yt_seo_token");
@@ -1128,6 +1129,7 @@
     function connectGoogle() {
       const clientId = document.getElementById("clientIdInput").value.trim() || localStorage.getItem("yt_seo_client_id");
       if (!clientId) return showToast("Paste Client ID first", true);
+      localStorage.removeItem("yt_seo_user_logged_out");
       localStorage.setItem("yt_seo_client_id", clientId);
       requestGoogleToken(clientId, false);
     }
@@ -1769,6 +1771,7 @@ ${hashtags.join(" ")}\n`.slice(0, 4900);
     const savedToken = localStorage.getItem("yt_seo_token");
     const savedExp = Number(localStorage.getItem("yt_seo_token_exp") || 0);
     const savedClientIdForLogin = localStorage.getItem("yt_seo_client_id");
+    const userExplicitlyLoggedOut = localStorage.getItem("yt_seo_user_logged_out") === "1";
     if (savedToken && Date.now() < savedExp) {
       accessToken = savedToken;
       isLiveMode = true;
@@ -1776,7 +1779,7 @@ ${hashtags.join(" ")}\n`.slice(0, 4900);
       document.getElementById("modePill").classList.add("live");
       document.getElementById("googleIdPill").textContent = "Google: Signed In ✓";
       fetchRealChannel();
-    } else if (savedClientIdForLogin) {
+    } else if (savedClientIdForLogin && !userExplicitlyLoggedOut) {
       // Try silent Google re-authorization after token expiry; no repeated login prompt when Google permits it.
       document.getElementById("googleIdPill").textContent = "Google: Reconnecting…";
       requestGoogleToken(savedClientIdForLogin, true);
