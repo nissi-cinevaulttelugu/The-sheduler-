@@ -1178,7 +1178,7 @@
         document.getElementById("googleIdPill").textContent = "Google: Opening…";
         const tokenClient = window.google.accounts.oauth2.initTokenClient({
           client_id: clientId,
-          scope: "https://www.googleapis.com/auth/youtube.force-ssl",
+          scope: "https://www.googleapis.com/auth/youtube.force-ssl https://www.googleapis.com/auth/youtube.upload",
           callback: (resp) => {
             if (resp.error || !resp.access_token) {
               document.getElementById("googleIdPill").textContent = "Google: Login Failed";
