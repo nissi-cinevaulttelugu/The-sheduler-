@@ -271,10 +271,10 @@
     let channelStats = { subs: 0, views: 0, videos: 0, title: "Cine Vault Telugu", url: "https://youtube.com" };
     let currentTab = "overview";
 
-    const VIRAL_SLOTS_IST = ["08:00", "09:00", "11:00", "13:00", "16:00", "19:00", "21:30", "23:00"];
-    // Fixed creator schedule: exactly 8 Shorts slots per day (IST).
-    localStorage.setItem("yt_shorts_per_day", "8");
-    localStorage.setItem("yt_shorts_locked_v2", "1");
+    const VIRAL_SLOTS_IST = ["08:00", "11:30", "14:30", "17:30", "21:30"];
+    // Fixed creator schedule: exactly 5 Shorts slots per day (IST).
+    localStorage.setItem("yt_shorts_per_day", "5");
+    localStorage.setItem("yt_shorts_locked_v3", "1");
     const savedClientId = localStorage.getItem("yt_seo_client_id");
     if (savedClientId) document.getElementById("clientIdInput").value = savedClientId;
 
@@ -355,8 +355,8 @@
       })();
 
       const prettyDate = new Date(dateKey + "T00:00:00Z").toLocaleDateString("en-IN", {day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
-      list.innerHTML = '<h4 style="color:#4ade80;margin:8px 0;">' + prettyDate + ' · 8 Shorts Plan</h4><ol>' +
-        topics.map((t,i) => '<li style="margin:0 0 12px;"><b>' + t[0] + '</b><br>' + t[1] + '<br><span style="font-size:11px;color:#60a5fa;">Playlist: ' + t[2] + '</span></li>').join("") +
+      list.innerHTML = '<h4 style="color:#4ade80;margin:8px 0;">' + prettyDate + ' · 5 Shorts Plan</h4><ol>' +
+        topics.slice(0, 5).map((t,i) => '<li style="margin:0 0 12px;"><b>' + t[0] + '</b><br>' + t[1] + '<br><span style="font-size:11px;color:#60a5fa;">Playlist: ' + t[2] + '</span></li>').join("") +
         '</ol><p style="font-size:11px;color:#9ca3af;">ప్రతి topicకు ఒక clear hook, original narration, relevant visuals వాడు. Unverified rumours లేదా box-office numbersను factsలా చెప్పవద్దు.</p>';
       dateInput.onchange = cvRenderDailyTopicPlanner;
     }
@@ -418,8 +418,8 @@
           '<div class="card"><h3>🔎 Keywords &amp; Hashtags</h3><p><b>Keywords/tags:</b> 5–12 relevant phrases చాలు. Example for RRR mistake: RRR movie mistake, RRR Telugu facts, SS Rajamouli movies, Telugu movie secrets, Telugu cinema facts, Tollywood facts.</p><p><b>Hashtags:</b> 2–3 relevant ones. Example: #TeluguCinema #Tollywood #CineVaultTelugu. Actor video అయితే సంబంధిత actor hashtag చేర్చు.</p><p>Tags/hashtags ఒక్కటే videoని viral చేయవు. Title, topic relevance, thumbnail, first seconds, retention, viewer satisfaction ముఖ్యమైనవి. ప్రతి వీడియోకి #viral #trending #fyp copy-paste చేయవద్దు.</p></div>',
           '<div class="card"><h3>🎬 Long Video — Android Step by Step</h3><ol><li>16:9 (సాధారణంగా 1920×1080)లో export చేయి; clear audio, no black frames.</li><li>YouTube app → + → Upload a video → video select.</li><li>100 charactersలోపు specific title, unique description పెట్టు.</li><li>Custom 16:9 thumbnail upload చేయి; 2–5 Telugu words, one main subject, readable contrast.</li><li>Audience setting సరిగ్గా ఎంచుకో; నిజంగా పిల్లల కోసం అయితేనే Made for kids.</li><li>Playlist, language/subtitles, useful tags, real timestamps chapters add చేయి.</li><li>Copyright checks, visibility, age restriction review చేయి. Unlicensed movie footage/music వాడవద్దు.</li><li>Public / Unlisted / Schedule ఎంచుకో; India IST date/time రెండుసార్లు check చేయి.</li><li>Studioలో impressions, CTR, average view duration, retention, traffic sources, subscribers gained పరిశీలించు.</li></ol></div>',
           '<div class="card"><h3>⚡ Shorts — Android Step by Step</h3><ol><li>9:16 (1080×1920)లో export చేయి; UI overlays కింద text/face పడకుండా ఉంచు.</li><li>మొదటి 1–2 secondsలోనే hook + విషయం అర్థమవ్వాలి; slow intro/logo వద్దు.</li><li>Dead air తీసేయి; mobileలో చదవగల captions, clear voice పెట్టు.</li><li>YouTube app → + → Create a Short లేదా Upload a video → vertical clip select.</li><li>Specific title, చిన్న description, 2–3 relevant hashtags పెట్టు.</li><li>Audience, music/remix rights, visibility check చేసి publish/schedule చేయి.</li><li>Studioలో Stayed to watch vs swiped away, engaged views, average view duration, average percentage viewed, subscribers gained చూడి.</li></ol></div>',
-          '<div class="card"><h3>🛠️ Auditలో కనిపించిన improvement areas</h3><ol><li>Long videosకు 30 రోజుల్లో 342 views మాత్రమే: మంచి Short topicని తీసుకుని వారానికి ఒక focused 6–10 minute video చేయి.</li><li>Search share 1.8%: Movie name + fact/cast/mistake/release వంటి searchable ప్రశ్నలకు Shorts చేయి.</li><li>Generic titleల బదులు అసలు movie/actor/fact పేరు పెట్టు.</li><li>8 Shorts target కోసం filler videos publish చేయవద్దు; quality తగ్గితే frequency తగ్గించు.</li><li>Collections, release dates, rumours verify చేయి; speculationని speculationగా label చేయి.</li><li>Original narration/commentary, meaningful editing వాడు; repetitive reused clipsకి దూరంగా ఉండు.</li><li>ఒక రోజు views ఆధారంగా shadowban/channel decline అని నిర్ణయించవద్దు.</li></ol></div>',
-          '<div class="card"><h3>📅 Daily 8 Shorts Topic Planner</h3><p>రేపటి తేదీ ఆటోమేటిక్‌గా select అవుతుంది. Date మార్చితే ఆ తేదీకి సరిపోయే కొత్త 8 topic ideas కనిపిస్తాయి.</p><label for="cvDailyTopicDate">Select Topic Date</label><input type="date" id="cvDailyTopicDate" /><div id="cvDailyTopicList" style="margin-top:12px;"></div><p style="font-size:11px;color:#9ca3af;">గమనిక: Release dates, OTT availability, birthdays, box-office numbers publish చేసే ముందు తాజా sourceతో verify చేయి.</p></div>'
+          '<div class="card"><h3>🛠️ Auditలో కనిపించిన improvement areas</h3><ol><li>Long videosకు 30 రోజుల్లో 342 views మాత్రమే: మంచి Short topicని తీసుకుని వారానికి ఒక focused 6–10 minute video చేయి.</li><li>Search share 1.8%: Movie name + fact/cast/mistake/release వంటి searchable ప్రశ్నలకు Shorts చేయి.</li><li>Generic titleల బదులు అసలు movie/actor/fact పేరు పెట్టు.</li><li>5 Shorts target కోసం filler videos publish చేయవద్దు; quality తగ్గితే frequency తగ్గించు.</li><li>Collections, release dates, rumours verify చేయి; speculationని speculationగా label చేయి.</li><li>Original narration/commentary, meaningful editing వాడు; repetitive reused clipsకి దూరంగా ఉండు.</li><li>ఒక రోజు views ఆధారంగా shadowban/channel decline అని నిర్ణయించవద్దు.</li></ol></div>',
+          '<div class="card"><h3>📅 Daily 5 Shorts Topic Planner</h3><p>రేపటి తేదీ ఆటోమేటిక్‌గా select అవుతుంది. Date మార్చితే ఆ తేదీకి సరిపోయే కొత్త 8 topic ideas కనిపిస్తాయి.</p><label for="cvDailyTopicDate">Select Topic Date</label><input type="date" id="cvDailyTopicDate" /><div id="cvDailyTopicList" style="margin-top:12px;"></div><p style="font-size:11px;color:#9ca3af;">గమనిక: Release dates, OTT availability, birthdays, box-office numbers publish చేసే ముందు తాజా sourceతో verify చేయి.</p></div>'
         ].join("");
         cvRenderDailyTopicPlanner();
         return;
@@ -427,7 +427,7 @@
       if (currentTab === "overview") {
         setTimeout(() => { if (typeof loadBothChannelsTicker === "function") loadBothChannelsTicker(); }, 300);
         const top = [...allVideos].sort((a, b) => b.rawViews - a.rawViews).slice(0, 3);
-        const recent8 = allVideos.slice(0, 8);
+        const recent8 = allVideos.slice(0, 5);
         const maxV = Math.max(1, ...recent8.map(v => v.rawViews));
         const realtimeTotal = recent8.reduce((s, v) => s + v.rawViews, 0);
         c.innerHTML = `
@@ -606,12 +606,12 @@
             ${(localStorage.getItem('yt_up_mode') || 'short') === 'short' ? `
               <label>Shorts Per Day</label>
               <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
-                <strong style="font-size:18px;color:#4ade80;">8 Shorts / Day</strong>
+                <strong style="font-size:18px;color:#4ade80;">5 Shorts / Day</strong>
                 <span class="status-pill live" style="margin:0;">🔒 Fixed &amp; Locked</span>
               </div>
-              <label>Select Slot (8 fixed IST slots)</label>
+              <label>Select Slot (5 fixed IST slots)</label>
               <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:10px;">
-                ${VIRAL_SLOTS_IST.slice(0, 8).map((t, idx) => {
+                ${VIRAL_SLOTS_IST.slice(0, 5).map((t, idx) => {
                   const isDone = doneForDate.includes(idx);
                   return `<button class="btn ${isDone ? 'btn-secondary' : 'btn-blue'}" ${isDone ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : `onclick="selectSlot(${idx}, '${t}')"`}>
                     ${isDone ? `✅ Short-${idx+1} Completed` : `Short-${idx+1} · ${t}`}
@@ -722,9 +722,9 @@
             <div style="margin-top:10px;border-top:1px solid #333;padding-top:10px;">
               <h3>📅 YouTube Shorts Schedule</h3>
               <label>Schedule Date</label><input type="date" id="upDate" value="${selDate}" />
-              <label>Select Shorts Slot (8 fixed daily slots · IST)</label>
+              <label>Select Shorts Slot (5 fixed daily slots · IST)</label>
               <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:6px 0;">
-                ${VIRAL_SLOTS_IST.slice(0, 8).map((t,idx)=>`<button class="btn btn-blue" onclick="selectSlot(${idx}, '${t}')">Short-${idx+1} · ${t}</button>`).join('')}
+                ${VIRAL_SLOTS_IST.slice(0, 5).map((t,idx)=>`<button class="btn btn-blue" onclick="selectSlot(${idx}, '${t}')">Short-${idx+1} · ${t}</button>`).join('')}
               </div>
               <input type="hidden" id="selectedSlotIdx" value="" /><input type="hidden" id="selectedSlotTime" value="" />
               <p id="selectedSlotLabel" style="font-size:12px;color:#4ade80;margin:6px 0;"></p>
