@@ -467,8 +467,8 @@
         c.innerHTML = `
           <div class="card">
             <h3>📱 Vertical Live Stream — Shorts Live (9:16)</h3>
-            <p>వీడియో upload చేసి 30 seconds లేదా 1 minute segment ఎంచుకో. ఇచ్చిన టైటిల్ ఆధారంగా Shorts Live title, description, tags, hashtags, keywords ఆటోమేటిక్‌గా తయారవుతాయి.</p>
-            <label>Upload vertical video (MP4 / WebM / MOV)</label>
+            <p>ఒక నిమిషం vertical video ఎంచుకో. Preview మరియు SEO ఇక్కడ సిద్ధమవుతాయి. నిజమైన Live ప్రారంభించడానికి అదే వీడియోను GitHubలో <b>Vertical Live Stream/live.mp4</b> పేరుతో upload చేసి, కింద Start Live నొక్కి GitHub Actionsలో Run workflow చేయాలి. Repository వీడియో పరిమితి 100 MiB.</p>
+            <label>Choose vertical video (MP4 / WebM / MOV · max 100 MiB)</label>
             <input type="file" id="verticalLiveFile" accept="video/mp4,video/webm,video/quicktime" onchange="handleVerticalLiveFile(this.files && this.files[0])" />
             <label>Loop segment</label>
             <select id="verticalLiveLoopSeconds" onchange="setVerticalLiveLoop(this.value)">
@@ -491,11 +491,11 @@
             <textarea id="verticalLiveHashtags" rows="2" placeholder="#hashtags"></textarea>
             <label>Keywords</label>
             <textarea id="verticalLiveKeywords" rows="2" placeholder="Search keywords"></textarea>
-            <div class="card" style="border:1px solid #b45309;background:rgba(180,83,9,.10);margin-top:12px;">
-              <b>⚠️ GitHub-only streaming limitation</b>
-              <p style="margin-top:6px;">Upload, preview, selected 30s/60s loop, and SEO generation run in this page. GitHub Pages cannot keep an FFmpeg/RTMP process running 24/7 or securely relay your uploaded video to YouTube. So Start Live is not falsely marked as started. A persistent streaming host is required for a real nonstop broadcast.</p>
+            <div class="card" style="border:1px solid #2563eb;background:rgba(37,99,235,.10);margin-top:12px;">
+              <b>🔴 GitHub Actions Live workflow is ready</b>
+              <p style="margin-top:6px;">మొదట అదే వీడియోను repositoryలో <b>Vertical Live Stream/live.mp4</b> పేరుతో commit చేయాలి (100 MiB లోపు). తర్వాత ఈ బటన్ GitHub Actions తెరుస్తుంది. అక్కడ <b>Run workflow</b> నొక్కితే GitHub runner 60 seconds YouTube RTMPకి పంపుతుంది. YouTube Studioలో stream preview వచ్చిన తర్వాత అవసరమైతే Go Live నొక్కాలి. Stream Key GitHub Secret నుంచే వస్తుంది.</p>
             </div>
-            <button class="btn btn-green btn-full" onclick="startVerticalLive()">🔴 Start YouTube Live</button>
+            <button class="btn btn-green btn-full" onclick="startVerticalLive()">🔴 Open GitHub Actions — Start Live</button>
             <button class="btn btn-secondary btn-full" style="margin-top:8px" onclick="stopVerticalLivePreview()">⏹️ Stop preview loop</button>
           </div>
         `;
@@ -1287,6 +1287,7 @@
     function handleVerticalLiveFile(file) {
       if (!file) return;
       if (!file.type.startsWith("video/")) return showToast("Please select a video file", true);
+      if (file.size > 100 * 1024 * 1024) return showToast("GitHub repository video limit is 100 MiB. Choose a smaller file.", true);
       if (window.verticalLiveObjectUrl) URL.revokeObjectURL(window.verticalLiveObjectUrl);
       window.verticalLiveObjectUrl = URL.createObjectURL(file);
       const preview = document.getElementById("verticalLivePreview");
@@ -1330,9 +1331,14 @@
     }
 
     function startVerticalLive() {
-      if (!window.verticalLiveObjectUrl) return showToast("First upload your vertical video", true);
+      if (!window.verticalLiveObjectUrl) return showToast("First choose your vertical video", true);
+      const fileInput = document.getElementById("verticalLiveFile");
+      const file = fileInput && fileInput.files && fileInput.files[0];
+      if (!file) return showToast("Choose the video again before continuing", true);
+      if (file.size > 100 * 1024 * 1024) return showToast("Video must be 100 MiB or smaller for this GitHub repository workflow.", true);
       generateVerticalLiveSEO();
-      showToast("Cannot start a real 24/7 YouTube broadcast from GitHub Pages alone. Your video preview and SEO are ready; a persistent streaming worker is required.", true);
+      showToast("Next: upload this video to Vertical Live Stream/live.mp4 in GitHub, then run the workflow.", false);
+      window.open("https://github.com/nissi-cinevaulttelugu/The-sheduler-/actions/workflows/vertical-live.yml", "_blank", "noopener");
     }
 
     function setLiveFormat(fmt) {
