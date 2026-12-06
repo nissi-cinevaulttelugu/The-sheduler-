@@ -1115,35 +1115,49 @@
     }
 
     function requestGoogleToken(clientId, silent = false) {
-      if (!clientId || !window.google?.accounts?.oauth2) {
-        if (!silent) showToast("Google Sign-In is not ready. Refresh and try again.", true);
-        return;
+      if (!clientId) {
+        showToast("Google Login configuration is missing. Please contact the site owner.", true);
+        return false;
       }
-      const tokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: clientId,
-        scope: "https://www.googleapis.com/auth/youtube.force-ssl",
-        callback: (resp) => {
-          if (resp.error || !resp.access_token) {
-            if (!silent) showToast("Login failed. Please try again.", true);
-            else {
-              document.getElementById("googleIdPill").textContent = "Google: Sign In Required";
-              renderTab();
+      if (!window.google?.accounts?.oauth2) {
+        showToast("Google Sign-In is still loading. Open this page in Chrome, refresh, and try again.", true);
+        return false;
+      }
+      try {
+        document.getElementById("googleIdPill").textContent = "Google: Opening…";
+        const tokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: "https://www.googleapis.com/auth/youtube.force-ssl",
+          callback: (resp) => {
+            if (resp.error || !resp.access_token) {
+              document.getElementById("googleIdPill").textContent = "Google: Login Failed";
+              showToast("Google login failed: " + (resp.error_description || resp.error || "No access token returned"), true);
+              if (silent) renderTab();
+              return;
             }
-            return;
+            applyGoogleToken(resp);
+          },
+          error_callback: (err) => {
+            document.getElementById("googleIdPill").textContent = "Google: Popup Error";
+            showToast("Google sign-in window did not open: " + (err?.message || err?.type || "Popup blocked or closed") + ". Use Chrome and allow pop-ups.", true);
           }
-          applyGoogleToken(resp);
-        }
-      });
-      tokenClient.requestAccessToken(silent ? { prompt: "" } : {});
+        });
+        tokenClient.requestAccessToken(silent ? { prompt: "" } : { prompt: "select_account" });
+        return true;
+      } catch (err) {
+        document.getElementById("googleIdPill").textContent = "Google: Login Failed";
+        showToast("Could not start Google login: " + (err?.message || String(err)), true);
+        return false;
+      }
     }
 
     function connectGoogle() {
-      const clientId = document.getElementById("clientIdInput").value.trim() || localStorage.getItem("yt_seo_client_id");
-      if (!clientId) return showToast("Paste Client ID first", true);
+      const clientId = document.getElementById("clientIdInput").value.trim() || "210118059237-o911er68dk7ahjir3cov2lfvndo0hhfn.apps.googleusercontent.com";
+      if (!clientId) return showToast("Google Login configuration is missing. Please contact the site owner.", true);
       localStorage.removeItem("yt_seo_user_logged_out");
-      localStorage.setItem("yt_seo_client_id", clientId);
       requestGoogleToken(clientId, false);
     }
+    window.connectGoogle = connectGoogle;
 
     async function fetchRealChannel() {
       const chRes = await fetch("https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics,contentDetails&mine=true", {
