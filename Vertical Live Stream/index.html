@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Vertical Live Stream | CineVaultTelugu</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <a class="back" href="../">← Scheduler</a>
+      <p class="eyebrow">CINEVAULTTELUGU</p>
+      <h1>Vertical Live Stream</h1>
+      <p class="muted">Prepare a vertical video, preview a loop, and generate YouTube Live metadata.</p>
+    </header>
+
+    <section class="panel">
+      <h2>1. Upload your video</h2>
+      <label class="upload">
+        <span>Choose video (MP4, WebM, MOV)</span>
+        <input id="videoFile" type="file" accept="video/mp4,video/webm,video/quicktime">
+      </label>
+      <div class="preview-wrap">
+        <video id="preview" playsinline muted controls></video>
+        <p id="videoStatus" class="muted">Your selected video preview appears here. The file stays in this browser.</p>
+      </div>
+      <div class="controls">
+        <label>Loop segment
+          <select id="loopLength">
+            <option value="30">30 seconds</option>
+            <option value="60">1 minute</option>
+          </select>
+        </label>
+        <button id="previewLoop" type="button">Play loop preview</button>
+        <button id="stopPreview" class="secondary" type="button">Stop preview</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>2. Generate YouTube Live SEO</h2>
+      <label>Video topic / title
+        <input id="topic" type="text" maxlength="100" placeholder="Enter your live video topic">
+      </label>
+      <div class="output">
+        <label>Suggested title<textarea id="seoTitle" rows="2" readonly></textarea></label>
+        <label>Description<textarea id="seoDescription" rows="5" readonly></textarea></label>
+        <label>Tags<textarea id="seoTags" rows="3" readonly></textarea></label>
+        <label>Hashtags<textarea id="seoHashtags" rows="2" readonly></textarea></label>
+        <label>Keywords<textarea id="seoKeywords" rows="2" readonly></textarea></label>
+        <button id="copySeo" type="button" class="secondary">Copy SEO details</button>
+      </div>
+    </section>
+
+    <section class="panel warning">
+      <h2>3. YouTube Live connection</h2>
+      <p><strong>Live broadcast is not connected.</strong> This GitHub Pages tool can preview your uploaded video and prepare SEO details, but it cannot run a continuous 24/7 FFmpeg/RTMP stream by itself.</p>
+      <p>Do not enter or publish your YouTube stream key on this page or in this public repository.</p>
+    </section>
+
+    <footer class="muted">CineVaultTelugu · GitHub Pages</footer>
+  </main>
+  <script src="assets/app.js"></script>
+</body>
+</html>
