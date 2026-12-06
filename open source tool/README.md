@@ -107,3 +107,21 @@ writes the line without it.
 ## Licence
 
 MIT. Use it, change it, ship it.
+
+
+## CineVaultTelugu website integration
+
+Open the browser-based tool studio from the main website using the **Open Source Tools** button, or open `index.html` in this folder.
+
+The website tool studio provides:
+- All 11 skill workflows as guided, copyable prompt drafts.
+- Six browser-side utilities: hook scoring, title/thumbnail linting, transcript edit decisions, chapter drafts, retention reporting, and channel-median outlier ranking.
+- No video publishing or scheduling. The creator reviews and uploads manually.
+
+### Important runtime notes
+
+- The original MIT Python utilities and skill instructions remain included unchanged in their respective folders.
+- GitHub Pages serves static files; it does not execute Python scripts. The website's six utilities are browser-side JavaScript implementations of the corresponding utility workflows.
+- The 11 skill workflows that require editorial judgement produce prompts/drafts. To get AI-generated analysis, paste the prompt into an AI assistant. This static site does not contain an AI API key or a private backend.
+- Transcript utilities accept SRT/VTT text or Whisper-style JSON pasted into the tool. Retention analysis accepts CSV text. Outlier ranking accepts JSON video listing data.
+- This tool studio never uploads, publishes, or schedules videos.
