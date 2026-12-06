@@ -1,0 +1,65 @@
+name: Vertical YouTube Live
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_path:
+        description: "Repository video path (example: Vertical Live Stream/live.mp4)"
+        required: true
+        default: "Vertical Live Stream/live.mp4"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  stream:
+    name: Stream vertical video to YouTube
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Validate video and secret
+        env:
+          VIDEO_PATH: ${{ inputs.video_path }}
+          YOUTUBE_STREAM_KEY: ${{ secrets.YOUTUBE_STREAM_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${YOUTUBE_STREAM_KEY}" ]; then
+            echo "::error::Missing repository secret YOUTUBE_STREAM_KEY"
+            exit 1
+          fi
+          if [ ! -f "${VIDEO_PATH}" ]; then
+            echo "::error::Video not found: ${VIDEO_PATH}. Upload the video to the repository first."
+            exit 1
+          fi
+          SIZE=$(stat -c%s "${VIDEO_PATH}")
+          if [ "$SIZE" -gt 104857600 ]; then
+            echo "::error::Video is larger than 100 MiB. GitHub repository file limit applies."
+            exit 1
+          fi
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "${VIDEO_PATH}" >/tmp/video-duration.txt
+          if [ ! -s /tmp/video-duration.txt ]; then
+            echo "::error::Could not read video duration."
+            exit 1
+          fi
+          echo "Video found and validated. It will be streamed for 60 seconds."
+
+      - name: Stream 60 seconds to YouTube
+        env:
+          VIDEO_PATH: ${{ inputs.video_path }}
+          YOUTUBE_STREAM_KEY: ${{ secrets.YOUTUBE_STREAM_KEY }}
+        run: |
+          set -euo pipefail
+          ffmpeg -hide_banner -loglevel warning -re -stream_loop -1 -i "${VIDEO_PATH}" \
+            -t 60 -vf "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30" \
+            -c:v libx264 -preset veryfast -pix_fmt yuv420p -b:v 4500k -maxrate 4500k -bufsize 9000k \
+            -c:a aac -b:a 128k -ar 44100 -ac 2 \
+            -f flv "rtmp://a.rtmp.youtube.com/live2/${YOUTUBE_STREAM_KEY}"
