@@ -246,6 +246,7 @@
       <button class="tab-btn" id="tabResearch" onclick="switchTab('research')">🔍 Research (Free)</button>
       <button class="tab-btn" id="tabAdv" onclick="switchTab('adv')">🚀 Advanced Studio &amp; Strategy</button>
       <button class="tab-btn" id="tabGrowthGuide" onclick="switchTab('growthguide')">🧰 YouTube Growth + Auto Fixer</button>
+      <button class="tab-btn" id="tabOpenSource" onclick="switchTab('opensource')">🧩 Open Source Tools</button>
       </div>
 
     <div id="tabContent"></div>
@@ -379,7 +380,7 @@
     function switchTab(tab) {
       currentTab = tab;
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      const map = { overview: "tabOverview", unlisted: "tabUnlisted", about: "tabAbout", mistakes: "tabMistakes", shorts: "tabShorts", long: "tabLong", upload: "tabUpload", "vertical-live": "tabVerticalLive", clips: "tabClips", notify: "tabNotify", suddendrop: "tabSuddenDrop", fixedtable: "tabFixedTable", thumbgen: "tabThumbGen", research: "tabResearch", adv: "tabAdv", songs: "tabSongs", growthguide: "tabGrowthGuide" };
+      const map = { overview: "tabOverview", unlisted: "tabUnlisted", about: "tabAbout", mistakes: "tabMistakes", shorts: "tabShorts", long: "tabLong", upload: "tabUpload", "vertical-live": "tabVerticalLive", clips: "tabClips", notify: "tabNotify", suddendrop: "tabSuddenDrop", fixedtable: "tabFixedTable", thumbgen: "tabThumbGen", research: "tabResearch", adv: "tabAdv", songs: "tabSongs", growthguide: "tabGrowthGuide", opensource: "tabOpenSource" };
       document.getElementById(map[tab]).classList.add("active");
       renderTab();
     }
@@ -388,6 +389,24 @@
       const c = document.getElementById("tabContent");
       const unlistedList = allVideos.filter(v => v.privacy === "unlisted");
       document.getElementById("unlistedCount").textContent = unlistedList.length;
+
+      if (currentTab === "opensource") {
+        c.innerHTML = `
+          <div class="card">
+            <h3>🧩 Open Source Tool Pack</h3>
+            <p>All 11 YouTube workflow skills and 6 Python helper tools are stored in this repository folder.</p>
+            <p><b>Included:</b> video audit, title and thumbnail checks, SEO drafts, chapters, retention analysis, Shorts ideas, comment triage, hook scoring and planning.</p>
+            <a class="btn btn-blue btn-full" href="https://github.com/nissi-cinevaulttelugu/The-sheduler-/tree/main/open%20source%20tool" target="_blank" rel="noopener" style="text-decoration:none;">📂 Open Source Tool Folder</a>
+          </div>
+          <div class="card">
+            <h3>⚙️ About automatic video submission</h3>
+            <p>The source files are now included in the website repository, but they are not yet executing automatically from this browser page. GitHub Pages cannot run the Python tools or securely keep long-lived Google credentials.</p>
+            <p>To make your requested workflow real — upload one video + enter its title + submit, then automatically analyze, prepare metadata and upload/schedule — a secure backend worker and AI processing connection still need to be configured.</p>
+            <p style="color:#fbbf24;">Your current YouTube upload/schedule screen remains available under Upload Shorts. This tab is the source-tool library, not a claim that the full automation is already live.</p>
+          </div>
+        `;
+        return;
+      }
 
       if (currentTab === "growthguide") {
         c.innerHTML = [
