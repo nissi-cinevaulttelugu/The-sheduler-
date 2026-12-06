@@ -239,6 +239,7 @@
       <button class="tab-btn" id="tabShorts" onclick="switchTab('shorts')">⚡ Shorts</button>
       <button class="tab-btn" id="tabLong" onclick="switchTab('long')">🎬 Long Videos</button>
       <button class="tab-btn" id="tabUpload" onclick="switchTab('upload')">⬆️ Upload Shorts</button>
+      <button class="tab-btn" id="tabVerticalLive" onclick="switchTab('vertical-live')">📱 Vertical Live</button>
       <button class="tab-btn" id="tabNotify" onclick="switchTab('notify')">🔔 Notify Toggle</button>
       <button class="tab-btn" id="tabSuddenDrop" onclick="switchTab('suddendrop')">📉 Sudden Drop</button>
       <button class="tab-btn" id="tabFixedTable" onclick="switchTab('fixedtable')">⏰ IST Time Checker</button>
@@ -378,7 +379,7 @@
     function switchTab(tab) {
       currentTab = tab;
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      const map = { overview: "tabOverview", unlisted: "tabUnlisted", about: "tabAbout", mistakes: "tabMistakes", shorts: "tabShorts", long: "tabLong", upload: "tabUpload", clips: "tabClips", notify: "tabNotify", suddendrop: "tabSuddenDrop", fixedtable: "tabFixedTable", thumbgen: "tabThumbGen", research: "tabResearch", adv: "tabAdv", songs: "tabSongs", growthguide: "tabGrowthGuide" };
+      const map = { overview: "tabOverview", unlisted: "tabUnlisted", about: "tabAbout", mistakes: "tabMistakes", shorts: "tabShorts", long: "tabLong", upload: "tabUpload", "vertical-live": "tabVerticalLive", clips: "tabClips", notify: "tabNotify", suddendrop: "tabSuddenDrop", fixedtable: "tabFixedTable", thumbgen: "tabThumbGen", research: "tabResearch", adv: "tabAdv", songs: "tabSongs", growthguide: "tabGrowthGuide" };
       document.getElementById(map[tab]).classList.add("active");
       renderTab();
     }
@@ -457,6 +458,43 @@
             </div>
           </div>
         `;
+        return;
+      }
+
+      if (currentTab === "vertical-live") {
+        const savedTopic = localStorage.getItem("vertical_live_topic") || "";
+        c.innerHTML = `
+          <div class="card">
+            <h3>📱 Vertical Live — 9:16 Short Video Loop</h3>
+            <p>ఒక vertical Short video upload చేయి. ఇక్కడ preview నిరంతరం loop అవుతుంది; video topic ఆధారంగా Live SEO title, description, tags తయారవుతాయి.</p>
+            <label>Upload your vertical video (MP4 / WebM)</label>
+            <input type="file" id="verticalLiveFile" accept="video/mp4,video/webm,video/quicktime" onchange="handleVerticalLiveFile(this.files && this.files[0])" />
+            <div style="display:flex;justify-content:center;margin:12px 0;">
+              <video id="verticalLivePreview" controls muted autoplay loop playsinline style="display:none;width:min(100%,280px);aspect-ratio:9/16;object-fit:contain;background:#000;border:1px solid #444;border-radius:14px;"></video>
+            </div>
+            <label>Video topic / main subject (SEO కోసం)</label>
+            <input id="verticalLiveTopic" value="${savedTopic.replace(/"/g, '&quot;')}" placeholder="ఉదా: Telugu cinema facts / actor updates" oninput="localStorage.setItem('vertical_live_topic',this.value)" />
+            <button class="btn btn-blue btn-full" onclick="generateVerticalLiveSEO()">✨ Auto-Fix Vertical Live SEO</button>
+            <label>Live SEO Title</label>
+            <input id="verticalLiveTitle" maxlength="100" placeholder="Auto-generated live title" />
+            <label>Live Description</label>
+            <textarea id="verticalLiveDescription" rows="5" placeholder="Auto-generated description"></textarea>
+            <label>SEO Tags</label>
+            <textarea id="verticalLiveTags" rows="3" placeholder="Comma-separated tags"></textarea>
+            <div class="card" style="border:1px solid #b45309;background:rgba(180,83,9,.10);margin-top:12px;">
+              <b>⚠️ 24/7 streaming status: Not connected</b>
+              <p style="margin-top:6px;">ఈ page local video preview మరియు SEO మాత్రమే చేస్తుంది. GitHub Pages videoని 24/7 YouTubeకి ప్రసారం చేయదు. Phone/browser close అయినా live కొనసాగాలంటే always-on FFmpeg/RTMP streaming serverకి video upload support, YouTube stream-key handling కలపాలి.</p>
+            </div>
+            <button class="btn btn-green btn-full" onclick="startVerticalLive()">🔴 Start 24/7 YouTube Live</button>
+          </div>
+        `;
+        const savedUrl = window.verticalLiveObjectUrl;
+        if (savedUrl) {
+          const preview = document.getElementById("verticalLivePreview");
+          preview.src = savedUrl;
+          preview.style.display = "block";
+          preview.play().catch(() => {});
+        }
         return;
       }
 
@@ -1203,6 +1241,49 @@
         }));
       }
       renderTab();
+    }
+
+    window.verticalLiveObjectUrl = window.verticalLiveObjectUrl || null;
+
+    function handleVerticalLiveFile(file) {
+      if (!file) return;
+      if (!file.type.startsWith("video/")) return showToast("Please select a video file", true);
+      if (window.verticalLiveObjectUrl) URL.revokeObjectURL(window.verticalLiveObjectUrl);
+      window.verticalLiveObjectUrl = URL.createObjectURL(file);
+      const preview = document.getElementById("verticalLivePreview");
+      preview.src = window.verticalLiveObjectUrl;
+      preview.style.display = "block";
+      preview.loop = true;
+      preview.muted = true;
+      preview.playsInline = true;
+      preview.play().catch(() => {});
+      const topic = document.getElementById("verticalLiveTopic");
+      if (topic && !topic.value.trim()) {
+        topic.value = file.name.replace(/\\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
+        localStorage.setItem("vertical_live_topic", topic.value);
+      }
+      generateVerticalLiveSEO();
+      showToast("✅ Vertical video loaded. Preview loop is ON.");
+    }
+
+    function generateVerticalLiveSEO() {
+      const topicEl = document.getElementById("verticalLiveTopic");
+      const topic = (topicEl?.value || "").trim();
+      if (!topic) return showToast("Enter the video topic for accurate SEO", true);
+      localStorage.setItem("vertical_live_topic", topic);
+      const clean = topic.replace(/[|<>]/g, " ").replace(/\\s+/g, " ").trim();
+      const title = `🔴 LIVE 24/7: ${clean} | Telugu Vertical Live | ${channelStats.title}`.slice(0, 100);
+      const description = `🔴 24/7 Telugu Vertical Live on ${channelStats.title}\\n\\nNow streaming: ${clean}\\nWatch this nonstop vertical video loop. Subscribe for more Telugu cinema Shorts, facts and updates.\\n\\n${channelStats.url}\\n\\n#VerticalLive #TeluguLive #Shorts #24x7Live`;
+      const tags = [clean, "telugu live", "vertical live", "telugu shorts", "24/7 live", "telugu cinema", "cinevaulttelugu", "shorts live"];
+      document.getElementById("verticalLiveTitle").value = title;
+      document.getElementById("verticalLiveDescription").value = description;
+      document.getElementById("verticalLiveTags").value = tags.join(", ");
+      showToast("✨ Vertical Live SEO auto-generated. Check title and topic.");
+    }
+
+    function startVerticalLive() {
+      if (!window.verticalLiveObjectUrl) return showToast("First upload your vertical video", true);
+      showToast("24/7 broadcast is not connected yet. GitHub Pages cannot host an always-on video stream.", true);
     }
 
     function setLiveFormat(fmt) {
